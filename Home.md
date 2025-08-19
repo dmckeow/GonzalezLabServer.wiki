@@ -136,6 +136,12 @@ See what job partitions are available: `sinfo`
 
 
 # Troubleshooting
+## Known issues
+
+### No modules when ssh with a non-login session
+Editors such as VScode will not have `modules` in the path because they connect via ssh using a non-login session, so the /etc/profile is not loaded. You can find the solution to this here: https://github.com/microsoft/vscode-remote-release/issues/1671
+
+
 
 # Support
 
