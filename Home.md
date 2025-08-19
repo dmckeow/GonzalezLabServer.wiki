@@ -53,7 +53,7 @@ You can access software by loading them using module commands. Only a small set 
 Everything is done by submitting jobs to the workload manager [slurm](https://slurm.schedmd.com/).
 
 ## 1. Write a script
-Here we have a simple standalone script
+Here we have a simple standalone script (e.g. myscript.sh)
 ```{bash}
 #!/bin/bash
 
@@ -76,7 +76,7 @@ To submit this script to slurm, we must specify some options to appease slurm. I
 
 bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
 
-echo "Enjoy slurm ! It's highly addictive."
+echo "Praise the slurm!"
 
 ```
 
@@ -85,6 +85,8 @@ echo "Enjoy slurm ! It's highly addictive."
 ```{bash}
 sbatch myscript.sh
 ```
+
+Note: There are [other ways](#other-ways-to-submit-jobs) to configure your scripts and slurm parameters
 
 ## 4. Follow your job
 
@@ -98,6 +100,43 @@ As long as you see your job in `squeue` then it is either still running or waiti
 ## Best practices for cluster usage
 * Remember that we are 1 node - all jobs share 773 GB memory and 128 CPUs
 * If you have requested time or resources above system limits, the job will stay pending in the queue (with a message indicating why) - do `scancel <jobid>` to cancel the job
+
+### Interactive use
+Any job you launch on the terminal uses the same resources as jobs. So if I do...
+
+```{bash}
+dmckeown@slurm:~$ bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
+```
+
+...then the job will run without slurm monitoring the resource usage. This is bad practice because doing this can "jump the queue" and deny queued jobs their resources. Instead, you can run things in the terminal using `srun`:
+
+To run a single task:
+```{bash}
+# To run a single task
+srun --mem=4GB bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
+```
+
+Or to run an interactive session in which you can run multiple tasks:
+
+```{bash}
+# Active the srun - you must specify your environment
+srun --mem=4GB --pty bash
+
+# Now the srun is active in your terminal, any commands will use the srun resources
+bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
+bowtie2 -x hg10 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg10.sam
+```
+This works for other environments too, e.g. for R you would do:
+
+```{bash}
+module load R/4.5.1
+srun --mem=4GB --pty R
+
+# Now you are in an interactive R session within srun!
+```
+
+Like sbatch, you should specify `--mem` and `cpus-per-tasks` (the default resources are small at 2 GB per CPU and 1 CPU)
+
 
 ### Other useful slurm commands
 Information on my jobs: `squeue -u $USER`  
@@ -134,6 +173,68 @@ See what job partitions are available: `sinfo`
 |--------|-------------|
 | `--qos=big` | Specify the quality of service (default = normal). The default will be sufficient for most jobs. <br> **Remember that the server has 755 GB and 128 CPUs** <br> **QoS available:** <br> normal ( ≤ 32 CPUs, ≤ 128G mem per job) (default) <br> big ( ≤ 64 CPUs, ≤ 256G mem per job) |
 
+### Other ways to submit jobs
+It can be desirable to avoid putting the slurm settings hardcoded in your scripts, so instead you can do
+
+#### As arguments to sbatch
+Instead of hardcoding them in the script, you can just pass the options as arguments in the command line. Be sure to save what parameters you used somehwere!
+
+1. Write your script (e.g. myscript.sh)
+
+```{bash}
+#!/bin/bash
+
+bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
+
+echo "Praise the slurm!"
+
+```
+2. Launch your job with slurm options as arguments to sbatch
+
+```{bash}
+sbatch --time=00-02:00:00 --mem=40GB --cpus-per-task=8 --partition=normal myscript.sh
+```
+* Note that you can provide options this way even if they are also provided in the script itself - the command line argument will override the setting in the script
+
+#### Through a standalone sbatch script
+This way you hardcode your sbatch options in a dedicated script. This way you have your parameters recorded
+
+1. Write your script (e.g. myscript.sh)
+
+```{bash}
+#!/bin/bash
+
+bowtie2 -x hg19 -1 sample_R1.fq.gz -2 sample_R2.fq.gz -S sample_hg19.sam
+
+echo "Praise the slurm!"
+
+```
+2. Write your sbatch script (e.g. mysbatch.sbs)
+
+```{bash}
+#!/bin/bash
+
+#SBATCH --time=00-02:00:00
+#SBATCH --mem=40GB
+#SBATCH --cpus-per-task=8
+#SBATCH --partition=normal
+
+srun myscript.sh 
+
+```
+* `srun` is the single task companion to `sbatch` - here it ensures your script uses the resources specified by sbatch
+* `srun` itself can take the same options as `sbatch` and be used to change resources between different steps of a workflow
+
+3. Launch your job with slurm options as arguments to sbatch
+
+```{bash}
+sbatch mysbatch.sbs
+```
+* Note that you can also override settings in the script by providing them on the commandline
+
+#### SLURM tips from elsewhere
+* [Use SLURM efficiently](https://abims-sbr.gitlab.io/cluster/doc/slurm/slurm_efficiency/)
+* [Advanced SLURM usage](https://abims-sbr.gitlab.io/cluster/doc/slurm/slurm_advanced_guide/)
 
 # Troubleshooting
 ## Known issues
