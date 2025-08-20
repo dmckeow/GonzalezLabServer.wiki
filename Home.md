@@ -43,7 +43,7 @@ Volume | Usage | Total size | Quota per user | Backup policy
 You can use SSH protocol or SFTP (SSH File Transfer Protocol) using clients such as *scp, rsync, wget, ftp*
 
 # Software
-You can access software by loading them using module commands. Only a small set of widely used software will be available through this system. Each user is free to create conda environments and install R packages for themselves
+You can access software by loading them using module commands. Only a small set of widely used software will be available through this system. Each user is free to create conda environments and install R packages for themselves. 
 
 * List software available: `module avail`
 * Get help for software: `module spider conda/25.5.1`
