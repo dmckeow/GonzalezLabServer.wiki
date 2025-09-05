@@ -167,12 +167,6 @@ See what job partitions are available: `sinfo`
 | `--mail-user=email@address` <br> `--mail-type=ALL` | Send mail on job events (NONE, BEGIN, END, FAIL, ALL) |
 
 
- ### Slurm options that are less frequently used
-
-| Option | Description |
-|--------|-------------|
-| `--qos=big` | Specify the quality of service (default = normal). The default will be sufficient for most jobs. <br> **Remember that the server has 755 GB and 128 CPUs** <br> **QoS available:** <br> normal ( ≤ 32 CPUs, ≤ 128G mem per job) (default) <br> big ( ≤ 64 CPUs, ≤ 256G mem per job) |
-
 ### Other ways to submit jobs
 It can be desirable to avoid putting the slurm settings hardcoded in your scripts, so instead you can do
 
