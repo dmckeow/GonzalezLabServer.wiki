@@ -49,6 +49,18 @@ You can access software by loading them using module commands. Only a small set 
 * Get help for software: `module spider conda/25.5.1`
 * Load software: `module load conda/25.5.1`
 
+## RepeatModeler2 usage
+RM2 is available through a module of [TEtools](https://github.com/Dfam-consortium/TETools), an apptainer container that includes everything to run RepeatModeler2
+- `dfam-tetools.sh` is a wrapper script that you can use to use the container. The container `dfam-tetools-latest.sif` is also available through the module, but the wrapper is easier to use.
+- When using commands through the wrapper script, you must provide the path to software in the container e.g. `/opt/RepeatModeler/RepeatModeler` not just `RepeatModeler`
+
+Example use of RM2 via this module:
+```{bash}
+module load Dfam_TEtools
+dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name output/test ~/tools/TEammo/data/0_raw/C.elegans/N2_sub3/N2_subset3.fna
+dfam-tetools.sh -- /opt/RepeatModeler/RepeatModeler -database output/test -threads 2 -LTRStruct
+```
+
 # Submitting jobs
 Everything is done by submitting jobs to the workload manager [slurm](https://slurm.schedmd.com/).
 
