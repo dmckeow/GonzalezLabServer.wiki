@@ -36,8 +36,22 @@ The Gonzalez lab Cluster is currently a single node system with several storage 
 Volume | Usage | Total size | Quota per user | Backup policy
 --- | --- | --- | --- | ---
 /hddraid5 | User homes, main working space | 66 TB | TBD | TBD
-/ssdraid0 | ??? | 21 TB | TBD | TBD
+/ssdraid0 | Scratch storage | 21 TB | TBD | TBD
 / | Admin, common software | 7 TB | N/A | TBD
+
+### Storage usage
+
+- **Home**. As a user, your home is in `/hddraid5/<user name>` i.e. `/hddraid5/dmckeown`. This where you arrive when you login, and is your working space, and where you will keep all of your files.
+- **Scratch**. In addition, you have a folder in the scratch storage in `/ssdraid0/<user name>` i.e. `/ssdraid0/dmckeown`. This is a smaller volume than home (see above) and is intended for temporary data.
+
+**An example of good storage usage**:  
+1. Run a workflow using scratch as the working directory
+2. Transfer final result files to home directory (i.e. the workflow outputs to be kept long term)
+3. Delete the remaining workflow outputs from scratch
+
+It is important to be aware of your storage usage, and to avoid keeping large amounts of data that you do not need, such as publically available data, or intermediate outputs from software.
+  - You can check your home storage usage with `quota -s` ("space" is your current storage used)
+  - You can check your scratch storage with `du -sh /hddraid5/<user name>`
 
 ## Transfer
 You can use SSH protocol or SFTP (SSH File Transfer Protocol) using clients such as *scp, rsync, wget, ftp*
@@ -55,6 +69,7 @@ RM2 is available through a module of [TEtools](https://github.com/Dfam-consortiu
 - When using commands through the wrapper script, you must provide the path to software in the container e.g. `/opt/RepeatModeler/RepeatModeler` not just `RepeatModeler`
 
 Example use of RM2 via this module:
+
 ```{bash}
 module load Dfam_TEtools
 dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name output/test ~/tools/TEammo/data/0_raw/C.elegans/N2_sub3/N2_subset3.fna
