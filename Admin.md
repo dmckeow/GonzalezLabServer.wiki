@@ -1,0 +1,1 @@
+Here are guidelines for managing the server
