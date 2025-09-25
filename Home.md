@@ -49,6 +49,33 @@ Volume | Usage | Total size | Quota per user | Backup policy
 2. Transfer final result files to home directory (i.e. the workflow outputs to be kept long term)
 3. Delete the remaining workflow outputs from scratch
 
+- For example, this sbatch submissino script can achieve all of this:
+  - Note how the sbatch option `--chdir` allows us to easily use the scratch drive as the workdir
+  - After the workflow is confirmed as done, and the final result is good, you can delete the workdir later: `rm -fr /ssdraid0/dmckeown/<slurm job id>`
+
+```{bash}
+#!/bin/bash
+
+#SBATCH --time=00-02:00:00
+#SBATCH --mem=40GB
+#SBATCH --cpus-per-task=8
+#SBATCH --partition=normal
+#SBATCH --chdir=/ssdraid0/dmckeown
+
+# In this example we run in a subdirectory in scratch, named after the unique slurm job id
+mkdir $SLURM_JOB_ID
+cd $SLURM_JOB_ID
+
+# Run some command or tool that generates output
+echo "Praise the" > temporary_file1.txt
+sed 's/ the/ the slurm!/g' temporary_file1.txt > final_output.txt
+
+# Copy the final result to your home directory
+cp final_output.txt /hddraid5/dmckeown/projects/praise_project/
+
+```
+
+
 It is important to be aware of your storage usage, and to avoid keeping large amounts of data that you do not need, such as publically available data, or intermediate outputs from software.
   - You can check your home storage usage with `quota -s` ("space" is your current storage used)
   - You can check your scratch storage with `du -sh /hddraid5/<user name>`
