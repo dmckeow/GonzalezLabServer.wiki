@@ -36,7 +36,7 @@ The Gonzalez lab Cluster is currently a single node system with several storage 
 Volume | Usage | Total size | Quota per user | Backup policy
 --- | --- | --- | --- | ---
 /hddraid5 | User homes, main working space | 66 TB | TBD | TBD
-/ssdraid0 | Scratch storage | 21 TB | TBD | TBD
+/ssdraid0 | Scratch storage | 21 TB | 3 TB | No backup policy
 / | Admin, common software | 7 TB | N/A | TBD
 
 ### Storage usage
