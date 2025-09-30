@@ -103,6 +103,36 @@ dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name output/test ~/tools/TE
 dfam-tetools.sh -- /opt/RepeatModeler/RepeatModeler -database output/test -threads 2 -LTRStruct
 ```
 
+## TEammo usage
+- TEammo is not available system wide - please ask if you need it installed and setup for you
+
+1. Login with port forwarding
+  - If multiple users use the same port then it will not work. This example uses 3001, but you may need to use a different port - please use the port assigned to you:
+
+```{bash}
+ssh -L 3001:localhost:3001 <username>@161.111.135.76
+```
+
+2. Navigate to the TEammo folder and start the app
+
+```{bash}
+cd ~/TEammo
+srun --cpus-per-task=8 --pty bash
+Rscript TEammo_app.R > teammo.log 2>&1 &
+```
+- You will see log output as the app loads and when it is done e.g. `Listening on http://0.0.0.0:3001`. Click the link or copy it into your browser
+- You can see the app's log messages with `cat teammo.log`
+
+3. Manually curate your transposons!
+- If the app stops responding, check your terminal - you will likely just need to log back in
+  - On a basic terminal you will likely have to repeat steps 1-2, but with VScode you can just log back in
+- To stop the app running do:
+
+```{bash}
+fg
+# Then do ^C (control-c)
+```
+
 # Submitting jobs
 Everything is done by submitting jobs to the workload manager [slurm](https://slurm.schedmd.com/).
 
