@@ -91,17 +91,56 @@ You can access software by loading them using module commands. Only a small set 
 * Load software: `module load conda/25.5.1`
 
 ## RepeatModeler2 usage
-RM2 is available through a module of [TEtools](https://github.com/Dfam-consortium/TETools), an apptainer container that includes everything to run RepeatModeler2
+- RM2 is available through a module of [TEtools](https://github.com/Dfam-consortium/TETools), an apptainer container that includes everything to run RepeatModeler2
 - `dfam-tetools.sh` is a wrapper script that you can use to use the container. The container `dfam-tetools-latest.sif` is also available through the module, but the wrapper is easier to use.
 - When using commands through the wrapper script, you must provide the path to software in the container e.g. `/opt/RepeatModeler/RepeatModeler` not just `RepeatModeler`
 
-Example use of RM2 via this module:
+**Example use of RM2 via this module for beginners:**
+
+1. Create a script bash file with `touch` and open it to edit with `vim`
+```{bash}
+touch repeatmodeler.sh
+vim repeatmodeler.sh
+```
+
+2. With the file open in `vim` press i, then paste the following code block into the document:
 
 ```{bash}
-module load Dfam_TEtools
-dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name output/test ~/tools/TEammo/data/0_raw/C.elegans/N2_sub3/N2_subset3.fna
-dfam-tetools.sh -- /opt/RepeatModeler/RepeatModeler -database output/test -threads 2 -LTRStruct
+
+#!/bin/bash
+
+#SBATCH --mem-per-cpu=4GB
+#SBATCH --cpus-per-task=16
+#SBATCH --partition=long
+
+# Set the inputs
+genome_name="example_genome"
+genome_fasta="path/to/example_genome.fasta"
+
+# Load the Repeatmodeler2 software
+module load Dfam_TEtools/1.94
+
+# Build the database of your genome for RepeatModeler to use
+dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name ${genome_name} ${genome_fasta}
+
+# Run RepeatModeler
+dfam-tetools.sh -- /opt/RepeatModeler/RepeatModeler -database ${genome_name} -threads ${SLURM_CPUS_PER_TASK} -LTRStruct
+
 ```
+
+3. Using arrow keys, navigate to the `Set the inputs` and change them to your genome name and genome fasta path
+- Manually editing a script each time you want to run a different genome is inefficient - how could you run this script for different genomes without having to do this? **Hint**: Coding scripts can accept variables from arguments through the commandline
+
+4. Press escape, then type :wq, to save and exit the file
+
+5. Run the script
+
+```{bash}
+sbatch repeatmodeler.sh
+```
+
+6. Check your job
+- Using `sbatch` means the job will be running in the slurm system, so use `squeue` to check it
 
 ## TEammo usage
 - TEammo is not available system wide - please ask if you need it installed and setup for you
