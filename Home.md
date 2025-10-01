@@ -93,84 +93,11 @@ You can access software by loading them using module commands. Only a small set 
 ## RepeatModeler2 usage
 - RM2 is available through a module of [TEtools](https://github.com/Dfam-consortium/TETools), an apptainer container that includes everything to run RepeatModeler2
 - `dfam-tetools.sh` is a wrapper script that you can use to use the container. The container `dfam-tetools-latest.sif` is also available through the module, but the wrapper is easier to use.
-- When using commands through the wrapper script, you must provide the path to software in the container e.g. `/opt/RepeatModeler/RepeatModeler` not just `RepeatModeler`
-
-**Example use of RM2 via this module for beginners:**
-
-1. Create a script bash file with `touch` and open it to edit with `vim`
-```{bash}
-touch repeatmodeler.sh
-vim repeatmodeler.sh
-```
-
-2. With the file open in `vim` press i, then paste the following code block into the document:
-
-```{bash}
-
-#!/bin/bash
-
-#SBATCH --mem-per-cpu=4GB
-#SBATCH --cpus-per-task=16
-#SBATCH --partition=long
-
-# Set the inputs
-genome_name="example_genome"
-genome_fasta="path/to/example_genome.fasta"
-
-# Load the Repeatmodeler2 software
-module load Dfam_TEtools/1.94
-
-# Build the database of your genome for RepeatModeler to use
-dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name ${genome_name} ${genome_fasta}
-
-# Run RepeatModeler
-dfam-tetools.sh -- /opt/RepeatModeler/RepeatModeler -database ${genome_name} -threads ${SLURM_CPUS_PER_TASK} -LTRStruct
-
-```
-
-3. Using arrow keys, navigate to the `Set the inputs` and change them to your genome name and genome fasta path
-- Manually editing a script each time you want to run a different genome is inefficient - how could you run this script for different genomes without having to do this? **Hint**: Coding scripts can accept variables from arguments through the commandline
-
-4. Press escape, then type :wq, to save and exit the file
-
-5. Run the script
-
-```{bash}
-sbatch repeatmodeler.sh
-```
-
-6. Check your job
-- Using `sbatch` means the job will be running in the slurm system, so use `squeue` to check it
+- When using commands through the wrapper script, you must provide the path to software in the container e.g. `/opt/RepeatModeler/RepeatModeler` not just `RepeatModeler`: `dfam-tetools.sh -- /opt/RepeatModeler/BuildDatabase -name ${genome_name} ${genome_fasta}`
 
 ## TEammo usage
 - TEammo is not available system wide - please ask if you need it installed and setup for you
-
-1. Login with port forwarding
-  - If multiple users use the same port then it will not work. This example uses 3001, but you may need to use a different port - please use the port assigned to you:
-
-```{bash}
-ssh -L 3001:localhost:3001 <username>@161.111.135.76
-```
-
-2. Navigate to the TEammo folder and start the app
-
-```{bash}
-cd ~/TEammo
-srun --cpus-per-task=8 --pty bash
-Rscript TEammo_app.R > teammo.log 2>&1 &
-```
-- You will see log output as the app loads and when it is done e.g. `Listening on http://0.0.0.0:3001`. Click the link or copy it into your browser
-- You can see the app's log messages with `cat teammo.log`
-
-3. Manually curate your transposons!
-- If the app stops responding, check your terminal - you will likely just need to log back in
-  - On a basic terminal you will likely have to repeat steps 1-2, but with VScode you can just log back in
-- To stop the app running do:
-
-```{bash}
-fg
-# Then do ^C (control-c)
-```
+- [See tutorial here for setting up and running TEammo](Tutorials.md#TEammo)
 
 # Submitting jobs
 Everything is done by submitting jobs to the workload manager [slurm](https://slurm.schedmd.com/).
