@@ -19,7 +19,7 @@ conda create -n seqkit -c conda-forge -c bioconda seqkit
 - The genome you wish work with must be on the server and accessible by you
 
 
-### 1. Prepare the folders for TEammo
+### 1. Prepare the folders
 The manual curation app, TEammo, requires a specific directory structure to work, so we will create that first.  
 
 1. Set the variables according to your needs
@@ -39,6 +39,12 @@ species="D.melanogaster"
 strain="A1"
 genome_fasta="path/to/D.melanogaster_A1_genome.fasta"
 busco_lineage="diptera_odb10"
+```
+
+- **Important**: These are **shell variables** which means that they are temporary, so if you logout they will no longer be set. You can refer to variable with a `$` in front of it e.g.: `echo $species`, will show you what that variable is set to.
+  - Since this process is long, you will likely logout between the steps, so you will need to set these variables at the start of some steps. For convenience, you could save the previous code block into a file `variables_D.melanogaster_A1`, for example. Now instead of copy pasting the code block above, you can load it from this file with: 
+```{bash}
+source variables_D.melanogaster_A1
 ```
 
 2. Copy and paste this code into your terminal to create the folders and fetch BUSCO lineage
@@ -70,6 +76,8 @@ fi
 
 ### 2. Run RepeatModeler
 Now you will run [RepeatModeler2](https://www.pnas.org/doi/10.1073/pnas.1921046117), a package that will generate the TE library.  
+
+- Ensure that your shell variables are set before running this step [as in Step 1.1](#1-prepare-the-folders)
 
 1. Create a bash script file called `repeatmodeler.sh` and copy paste the following into it:
 
@@ -134,6 +142,8 @@ squeue
 
 ### 3. Run MCHelper and TEAid
 Next you will run [MCHelper](https://pubmed.ncbi.nlm.nih.gov/39653419/). MCHelper is an automatic curation tool that will improve the RepeatModeler TE library. The MCHelper workflow includes [TEAid](https://github.com/clemgoub/TE-Aid), which will also be run to generate the figures for manual inspection with TEammo.
+
+- Ensure that your shell variables are set before running this step [as in Step 1.1](#1-prepare-the-folders)
 
 1. Create a bash script file called `mchelper.sh` and copy paste the following into it:
 
