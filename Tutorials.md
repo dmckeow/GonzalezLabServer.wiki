@@ -23,25 +23,24 @@ conda create -n seqkit -c conda-forge -c bioconda seqkit
 The manual curation app, TEammo, requires a specific directory structure to work, so we will create that first.  
 
 1. Set the variables according to your needs
+- Change them in the code block below, then copy paste it into the terminal
+- **Explanation of variables:**
+    - `my_data_folder`: The folder that will contain all of your curation results, name it whatever you want
+    - `species`: Species name for output files
+    - `strain`: Strain name for output files
+    - Use only letters, numbers, and - or _ or . in species and strain
+    - Strain must be unique within your project, even between different species
+    - `genome_fasta`: The full file path to your genome assembly
+    - `busco_lineage`: The name of the lineage that MCHelper will use from BUSCO - see [Prerequisites](#0-prerequisites)
 
 ```{bash}
-# This is the folder that will contain all of your curation results
-# It can be called anything you want
 my_data_folder="teammo_data"
-
-# Species and strain will be used to name your curation output files
-# Only use letters, numbers, and - or _ or . in species and strain
-# Strain MUST be a unique name in your project - i.e. do not multiple genomes the same strain name
 species="D.melanogaster"
 strain="A1"
-
-# The full file path to your genome assembly
 genome_fasta="path/to/D.melanogaster_A1_genome.fasta"
-
-# The name of the lineage that MCHelper will use from BUSCO - see Prerequisites
 busco_lineage="diptera_odb10"
-
 ```
+
 2. Copy and paste this code into your terminal to create the folders and fetch BUSCO lineage
 
 ```{bash}
