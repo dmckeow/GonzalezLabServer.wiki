@@ -28,8 +28,8 @@ The manual curation app, TEammo, requires a specific directory structure to work
     - `my_data_folder`: The folder that will contain all of your curation results, name it whatever you want
     - `species`: Species name for output files
     - `strain`: Strain name for output files
-    - Use only letters, numbers, and - or _ or . in species and strain
-    - Strain must be unique within your project, even between different species
+        - Use only letters, numbers, and - or _ or . in species and strain
+        - Strain must be unique within your project, even between different species
     - `genome_fasta`: The full file path to your genome assembly
     - `busco_lineage`: The name of the lineage that MCHelper will use from BUSCO - see [Prerequisites](#0-prerequisites)
 
