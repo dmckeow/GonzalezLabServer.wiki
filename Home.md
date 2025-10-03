@@ -97,7 +97,7 @@ You can access software by loading them using module commands. Only a small set 
 
 ## TEammo usage
 - TEammo is not available system wide - please ask if you need it installed and setup for you
-- [See tutorial here for setting up and running TEammo](Tutorials.md#TEammo)
+- [See tutorial here for setting up and running TEammo](Tutorials#TEammo)
 
 # Submitting jobs
 Everything is done by submitting jobs to the workload manager [slurm](https://slurm.schedmd.com/).
