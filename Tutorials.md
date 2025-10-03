@@ -1,7 +1,7 @@
 # Using specific software
 
 ## TEammo
-### Prerequisites
+### 0. Prerequisites
 - If you not used conda on the server before, do `module load conda` then `conda init` and log out and back in again
 - Know how to create, edit, and save a text file on a linux system, using `vim` or a graphical terminal like VScode
 - TEammo must be setup on your user
@@ -19,7 +19,9 @@ conda create -n seqkit -c conda-forge -c bioconda seqkit
 - The genome you wish work with must be on the server and accessible by you
 
 
-### Prepare the folders for TEammo
+### 1. Prepare the folders for TEammo
+The manual curation app, TEammo, requires a specific directory structure to work, so we will create that first.  
+
 1. Set the variables according to your needs
 
 ```{bash}
@@ -67,8 +69,8 @@ else
 fi
 ```
 
-### Running RepeatModeler
-**Example use of RM2 via this module for beginners:**
+### 2. Run RepeatModeler
+Now you will run [RepeatModeler2](https://www.pnas.org/doi/10.1073/pnas.1921046117), a package that will generate the TE library.  
 
 1. Create a bash script file called `repeatmodeler.sh` and copy paste the following into it:
 
@@ -123,6 +125,7 @@ sbatch --chdir ${my_data_folder}/RM2_output/${species}/${strain} repeatmodeler.s
 ```
 
 3. Check your job
+- Depending on the genome/TE library size/complexity, this job may take hours to a few days
 - Using `sbatch` means the job will be running in the slurm system, so use `squeue` to check it
 - You you will see that your job has a unique job id to identify it, and that its status indicates that it is running
 
@@ -130,7 +133,8 @@ sbatch --chdir ${my_data_folder}/RM2_output/${species}/${strain} repeatmodeler.s
 squeue
 ```
 
-### Running MCHelper and TEAid
+### 3. Run MCHelper and TEAid
+Next you will run [MCHelper](https://pubmed.ncbi.nlm.nih.gov/39653419/). MCHelper is an automatic curation tool that will improve the RepeatModeler TE library. The MCHelper workflow includes [TEAid](https://github.com/clemgoub/TE-Aid), which will also be run to generate the figures for manual inspection with TEammo.
 
 1. Create a bash script file called `mchelper.sh` and copy paste the following into it:
 
@@ -217,7 +221,8 @@ python3 $(which MCHelper.py) \
 
 ```
 
-2. Run the script to run MCHelper and TEaid
+2. Copy the following code block into the terminal to run the MCHelper and TEaid script
+
 - This script has more commandline arguments than for the repeatmodeler step
 - This is functionally one line of code - `\` at the end allows us to split it over multiple lines for better readability
 
@@ -231,9 +236,11 @@ sbatch --chdir ${my_data_folder}/MCH_output/${species}/${strain} mchelper.sh \
 ```
 
 3. Check your job as before with `squeue`
+- Depending on the genome/TE library size/complexity, this job may take hours to a few days
 - Also check the slurm-job id.out file in the job working directory to make sure there were no errors!
 
-### Launching TEammo for manual inspection
+### 4. Launch TEammo
+Now that you have generated an initial TE library with RepeatModeler2, automatically curated it with MCHelper, and generated the necessary figures with TEaid, you are ready to begin manual inspection with TEammo.  
 
 1. Login with port forwarding
   - If multiple users use the same port then it will not work. This example uses 3001, but you may need to use a different port - please use the port assigned to you:
@@ -255,7 +262,7 @@ Rscript TEammo_app.R > teammo.log 2>&1 &
 
 3. Manually curate your transposons!
 - If the app stops responding, check your terminal - you will likely just need to log back in
-  - On a basic terminal you will likely have to repeat steps 1-2, but with VScode you can just log back in
+  - On a basic terminal you will likely have to repeat steps 1-2, but with [VScode](https://code.visualstudio.com/) you can just log back in
 - To stop the app running do:
 
 ```{bash}
