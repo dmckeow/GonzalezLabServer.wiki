@@ -34,10 +34,10 @@ The manual curation app, TEammo, requires a specific directory structure to work
     - `busco_lineage`: The name of the lineage that MCHelper will use from BUSCO - see [Prerequisites](#0-prerequisites)
 
 ```{bash}
-my_data_folder="teammo_data"
+my_data_folder="full/path/to/teammo_data_folder"
 species="D.melanogaster"
 strain="A1"
-genome_fasta="path/to/D.melanogaster_A1_genome.fasta"
+genome_fasta="full/path/to/D.melanogaster_A1_genome.fasta"
 busco_lineage="diptera_odb10"
 ```
 
@@ -248,6 +248,8 @@ sbatch --chdir ${my_data_folder}/MCH_output/${species}/${strain} mchelper.sh \
 - Depending on the genome/TE library size/complexity, this job may take hours to a few days
 - Also check the slurm-job id.out file in the job working directory to make sure there were no errors!
 
+- Ensure that your shell variables are set before running this step [as in Step 1.1](#1-prepare-the-folders)
+
 ### 4. Launch TEammo
 Now that you have generated an initial TE library with RepeatModeler2, automatically curated it with MCHelper, and generated the necessary figures with TEaid, you are ready to begin manual inspection with TEammo.  
 
@@ -262,6 +264,11 @@ ssh -L 3001:localhost:3001 <username>@161.111.135.76
 
 ```{bash}
 cd ~/TEammo
+
+# The following is to link a new dataset with TEammo
+rm -f data
+ln -s $my_data_folder data
+
 srun --cpus-per-task=8 --pty bash
 Rscript TEammo_app.R > teammo.log 2>&1 &
 ```
