@@ -193,7 +193,7 @@ fi
 
 conda activate MCHelper
 
-python3 $(which MCHelper.py) \
+python3 ~/TEammo/mchelper-ats/MCHelper.py \
 -r A  \
 -a F \
 --input_type fasta \
@@ -219,7 +219,7 @@ mkdir -p 1_MI_MCH
 cd 1_MI_MCH
 
 conda activate MCHelper
-python3 $(which MCHelper.py) \
+python3 ~/TEammo/mchelper-ats/MCHelper.py \
 -r T \
 --input_type fasta \
 -l ../curated_sequences_NR.fa \
