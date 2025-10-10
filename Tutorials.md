@@ -79,6 +79,14 @@ Now you will run [RepeatModeler2](https://www.pnas.org/doi/10.1073/pnas.19210461
 
 - Ensure that your shell variables are set before running this step [as in Step 1.1](#1-prepare-the-folders)
 
+- **If you already have a RepeatModeler library**, copy your library fasta to the TEammo folder, then skip to [Step 3](#3-run-mchelper-and-teaid): 
+
+```{bash}
+# Replace path/to/my/library_fasta_file with your actual file path
+
+cp path/to/my/library_fasta_file ${my_data_folder}/RM2_output/${species}/${strain}/${species}_${strain}-families.fa
+```
+
 1. Create a bash script file called `repeatmodeler.sh` and copy paste the following into it:
 
 ```{bash}
