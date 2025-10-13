@@ -1,5 +1,13 @@
 Here are guidelines for managing the server
 
+# Management
+## Webmin access
+- Is [here](https://161.111.135.76:10000) (https://161.111.135.76:10000)
+  - Access with the administrator username and password provided by ILUNION.
+
+### Webmin tips
+- **System -> Running Processes** shows resoures usage of all ongoing processes
+
 # Account management
 ## Creating new user
 
