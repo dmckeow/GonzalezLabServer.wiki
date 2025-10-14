@@ -35,21 +35,34 @@ The Gonzalez lab Cluster is currently a single node system with several storage 
 
 Volume | Usage | Total size | Quota per user (soft = notifies once surpassed, hard = cannot be surpassed) | Backup policy
 --- | --- | --- | --- | ---
-/hddraid5 | User homes, main working space | 66 TB | 4 TB soft, 8 TB hard | TBD
+/hddraid5 | User homes, main working space | 66 TB | 2 TB soft, 5 TB hard | No backup policy
 /ssdraid0 | Scratch storage | 21 TB | 1 TB soft, 3 TB hard | No backup policy
-/ | Admin, common software | 7 TB | N/A | TBD
+/ | Admin, common software | 7 TB | N/A | No backup policy
 
 ### Storage usage
 
-- **Home**. As a user, your home is in `/hddraid5/<user name>` i.e. `/hddraid5/dmckeown`. This where you arrive when you login, and is your working space, and where you will keep all of your files.
-- **Scratch**. In addition, you have a folder in the scratch storage in `/ssdraid0/<user name>` i.e. `/ssdraid0/dmckeown`. This is a smaller volume than home (see above) and is intended for temporary data.
+- **HOME**. As a user, your home is in `/hddraid5/<user name>` i.e. `/hddraid5/dmckeown`. This where you arrive when you login, and is your **main working space**, keep long term data, scripts, and final results here.
+- **SCRATCH**. Your scratch is in `/ssdraid0/<user name>` i.e. `/ssdraid0/dmckeown`. This is a smaller volume than home (see above) and is **for temporary data**. It has a faster writing speed and is better for running jobs
+
+- It is important to be aware of your storage usage, and to avoid keeping large amounts of data that you do not need, such as publically available data, or intermediate outputs from software.
+  - You can check your home storage usage with `quota -s` ("space" is your current storage used)
+    - Here in the `quota -s` output, for example I am using 171 GB of my 5120 GB (5 TB) **hard** storage limit in `/hddraid5` (**/dev/sdb1**)
+- Please ask if you require more storage
+- Please note that currently, **no back ups are made for any data on the server on a system level** - each user is responsible for backing up their own data
+
+```{bash}
+Disk quotas for user dmckeown (uid 1003): 
+     Filesystem   space   quota   limit   grace   files   quota   limit   grace
+      /dev/sdc1  55490M   1024G   3072G            366k       0       0        
+      /dev/sdb1    171G   2048G   5120G           1097k       0       0        
+```
 
 **An example of good storage usage**:  
 1. Run a workflow using scratch as the working directory
 2. Transfer final result files to home directory (i.e. the workflow outputs to be kept long term)
 3. Delete the remaining workflow outputs from scratch
 
-- For example, this sbatch submissino script can achieve all of this:
+- For example, this sbatch script can achieve all of this:
   - Note how the sbatch option `--chdir` allows us to easily use the scratch drive as the workdir
   - After the workflow is confirmed as done, and the final result is good, you can delete the workdir later: `rm -fr /ssdraid0/dmckeown/<slurm job id>`
 
@@ -76,9 +89,6 @@ cp final_output.txt /hddraid5/dmckeown/projects/praise_project/
 ```
 
 
-It is important to be aware of your storage usage, and to avoid keeping large amounts of data that you do not need, such as publically available data, or intermediate outputs from software.
-  - You can check your home storage usage with `quota -s` ("space" is your current storage used)
-  - You can check your scratch storage with `du -sh /hddraid5/<user name>`
 
 ## Transfer
 You can use SSH protocol or SFTP (SSH File Transfer Protocol) using clients such as *scp, rsync, wget, ftp*
