@@ -33,10 +33,10 @@ sinfo -o "%P %D %c %m"
 ## Storage
 The Gonzalez lab Cluster is currently a single node system with several storage volumes.
 
-Volume | Usage | Total size | Quota per user | Backup policy
+Volume | Usage | Total size | Quota per user (soft = notifies once surpassed, hard = cannot be surpassed) | Backup policy
 --- | --- | --- | --- | ---
-/hddraid5 | User homes, main working space | 66 TB | TBD | TBD
-/ssdraid0 | Scratch storage | 21 TB | 3 TB | No backup policy
+/hddraid5 | User homes, main working space | 66 TB | 4 TB soft, 8 TB hard | TBD
+/ssdraid0 | Scratch storage | 21 TB | 1 TB soft, 3 TB hard | No backup policy
 / | Admin, common software | 7 TB | N/A | TBD
 
 ### Storage usage
