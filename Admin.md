@@ -93,6 +93,8 @@ sudo setquota -u ${User} 1T 3T 0 0 /ssdraid0
 sudo repquota -s /ssdraid0
 
 ```
+### Login as another user
+- As superuser you can login to another account: `sudo -u <username> -i`
 
 ## Storage quotas
 - How they were setup:
@@ -172,4 +174,12 @@ This confirms that the kernel is using the 64-bit quota format.
 ```{bash}
 sudo setquota -u administrador 9T 10T 0 0 /hddraid5
 sudo repquota -s /hddraid5
+```
+
+# SLURM management
+
+## Restart the SLURM scheduler
+- Often go to fix if the SLURM scheduler goes down, **DO THIS ONLY WITH NO ACTIVE JOBS OR LOGINS**:
+```{bash}
+sudo systemctl restart slurmctld slurmd
 ```
