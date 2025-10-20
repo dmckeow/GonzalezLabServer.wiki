@@ -183,3 +183,13 @@ sudo repquota -s /hddraid5
 ```{bash}
 sudo systemctl restart slurmctld slurmd
 ```
+
+# Fixing other problems
+
+## A drive is unmounted
+1. Check if it is mounted
+`sudo fdisk -l /dev/sdb`
+
+2. Remount it
+`sudo mount /dev/sdb1 /hddraid5`
+
