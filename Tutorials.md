@@ -171,3 +171,13 @@ Rscript TEammo_app.R > teammo.log 2>&1 &
 fg
 # Then do ^C (control-c)
 ```
+
+## Comparing TE libraries
+
+### 0. Prerequisites
+
+```{bash}
+git clone https://github.com/dmckeow/mctrials.git
+cd mctrials
+```
+- Follow example of lib_compare.qmd
