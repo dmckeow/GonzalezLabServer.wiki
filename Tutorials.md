@@ -272,14 +272,20 @@ teClassification <- rbind(
 ```{r}
 species <- "D.planitibia"
 strain <- "NA2"
-comparison <- "Dean_vs_Round1"
+comparison <- "Dean_vs_Marta"
 ```
 
 - Plot the comparison with R:
 
 ```{r}
-lib1_blast_out <- file.path("output/lib_compare/lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib1.blast.out")
-lib2_blast_out <- file.path("output/lib_compare/lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib2.blast.out")
+lib1_blast_out <- file.path("output/lib_compare",
+  paste0("lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib1.blast.out")
+)
+
+lib2_blast_out <- file.path("output/lib_compare",
+  paste0("lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib2.blast.out")
+)
+
 
 blast_comparison <- LoadBlastComparison2(
   lib1_blast_out,
