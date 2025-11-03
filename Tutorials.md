@@ -108,12 +108,16 @@ Next you will run [MCHelper](https://pubmed.ncbi.nlm.nih.gov/39653419/). MCHelpe
 - **Remember** to set the variables for your genome before runnning this - e.g. `source variables_D.melanogaster_A1`
 
 ```{bash}
-sbatch --chdir ${my_data_folder}/MCH_output/${species}/${strain} GonzalezLabServer/tutorials/scripts/mchelper.sh \
+cd ${my_data_folder}/MCH_output/${species}/${strain}
+
+sbatch GonzalezLabServer/tutorials/scripts/mchelper.sh \
 -s ${species} \
 -n ${strain} \
 -g ${genome_fasta} \
 -l ${my_data_folder}/RM2_output/${species}/${strain}/${species}_${strain}-families.fa \
 -b ${my_data_folder}/BUSCO_libs/${busco_lineage}_ALL.hmm
+
+cd - # Make sure you cd back to your starting dir
 ```
 
 3. Check your job as before with `squeue`
@@ -174,10 +178,128 @@ fg
 
 ## Comparing TE libraries
 
+- From https://github.com/dmckeow/mctrials.git - lib_compare.qmd
+
 ### 0. Prerequisites
 
+- Make conda env for blast
 ```{bash}
-git clone https://github.com/dmckeow/mctrials.git
-cd mctrials
+module load conda
+conda create -n blast -c conda-forge -c bioconda blast
 ```
-- Follow example of lib_compare.qmd
+
+- Get this repo if you haven't before:
+
+```{bash}
+git clone https://github.com/dmckeow/GonzalezLabServer.git
+chmod +x GonzalezLabServer/tutorials/scripts/*
+```
+
+### 1. Run blast library comparison between your two libraries
+
+- Load the variable for the genome whose TE library to compare
+- It is the same as before for running RepeatModeler and MCHelper, but with the extra variables:
+  - `auto_mchelper_lib` **Copy the code from the example and it will automatically be set**
+  - `lib1` - Full path to final TE library - your library
+  - `lib2` - Full path to other final TE library to compare to
+  - `curator1` - Meaningful name for `lib1`
+  - `curator2` - Meaningful name for `lib2`
+- See `GonzalezLabServer/bash_vars_Dpla` for examples
+
+```{bash}
+# This is example variable file
+source GonzalezLabServer/bash_vars_Dpla
+```
+
+```{bash}
+conda activate blast
+
+GonzalezLabServer/tutorials/scripts/lib_compare2.sh \
+${lib1} \
+${curator1} \
+${lib2} \
+${curator2} \
+${species} \
+${strain} \
+${auto_mchelper_lib}
+
+```
+
+
+### Load and overall comparisons
+
+```{r}
+#| output: false
+source("GonzalezLabServer/tutorials/scripts/mccompare_functions.R")
+
+library(plotly)
+library(dplyr)
+library(ggplot2)
+library(Biostrings)
+library(tidyr)
+library(seqinr)
+library(patchwork)
+library(forcats)
+library(gt)
+
+# Color schemes
+
+palette_seq_match <- c(
+  "Missing from lib1" = "black",                     
+  "Missing from lib2" = "grey50",                  
+  "Present, <70" = RColorBrewer::brewer.pal(2, "YlGn")[2],
+  "Present, 70" = RColorBrewer::brewer.pal(3, "YlGn")[3],
+  "Present, 80" = RColorBrewer::brewer.pal(4, "YlGn")[4],
+  "Perfect, 95-100" = RColorBrewer::brewer.pal(5, "YlGn")[5]
+)
+
+# Load the TE classifications
+teClassification <- read.table("GonzalezLabServer/tutorials/orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
+teClassification <- teClassification %>%
+  mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
+teClassification <- rbind(
+  teClassification
+  , c("", "Unclassified", "", "Unclassified")
+)
+
+```
+
+### Load BLAST results and plot comparison
+
+- Here we plot the outputs from `lib_compare2.sh`
+
+- In R, set varaibles for your comparison:
+```{r}
+species <- "D.planitibia"
+strain <- "NA2"
+comparison <- "Dean_vs_Round1"
+```
+
+- Plot the comparison with R:
+
+```{r}
+lib1_blast_out <- file.path("output/lib_compare/lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib1.blast.out")
+lib2_blast_out <- file.path("output/lib_compare/lib_compare_MCHelperAuto_vs_", species, "-", strain, "-lib2.blast.out")
+
+blast_comparison <- LoadBlastComparison2(
+  lib1_blast_out,
+  lib2_blast_out,
+  species,
+  strain,
+  comparison,
+)
+
+PlotBlastBarMatches2(blast_comparison)
+
+
+```
+
+### Extract and examine TEs not shared between libraries
+#### Rerun teaid for the missing TEs
+- Beware of TEs added due to automatic database matching - the sseqid1 (name in lib1) and the sseqid2 (name in lib2)
+
+```{bash}
+
+bash GonzalezLabServer/tutorials/scripts/rerun_teaid.sh ${auto_mchelper_lib} ${species} ${strain} ${lib1} ${curator1} ${lib2} ${curator2} ${busco_lineage} ${genome_fasta}
+
+```
